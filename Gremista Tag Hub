@@ -1,0 +1,142 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- // JANELA PRINCIPAL //
+local Window = Rayfield:CreateWindow({
+   Name = "Gremista Hub | Untitled Tag Game",
+   LoadingTitle = "Carregando Gremista Hub...",
+   LoadingSubtitle = "by dg77l, erickluanaaa & Gemini",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "GremistaHubTag", 
+      FileName = "TagConfig"
+   },
+   KeySystem = false
+})
+
+-- // VARIÁVEIS //
+_G.HitboxSize = 5
+_G.AutoTag = false
+_G.WalkSpeed = 16
+_G.JumpPower = 50
+
+-- // ABAS //
+local MainTab = Window:CreateTab("Main", 4483362458)
+local PlayerTab = Window:CreateTab("LocalPlayer", 4483362458)
+local SettingsTab = Window:CreateTab("Settings", 4483362458)
+local CreditsTab = Window:CreateTab("Credits", 4483362458)
+
+-- // ABA MAIN //
+MainTab:CreateSection("Vantagem de Alcance")
+
+MainTab:CreateSlider({
+   Name = "Tamanho da Hitbox",
+   Range = {5, 20},
+   Increment = 1,
+   Suffix = "Studs",
+   CurrentValue = 5,
+   Flag = "HitboxSlider",
+   Callback = function(Value)
+      _G.HitboxSize = Value
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Tag (Auto Click)",
+   CurrentValue = false,
+   Flag = "AutoTagToggle",
+   Callback = function(Value)
+      _G.AutoTag = Value
+   end,
+})
+
+-- // ABA LOCAL PLAYER //
+PlayerTab:CreateSection("Movimentação")
+
+PlayerTab:CreateSlider({
+   Name = "Velocidade",
+   Range = {16, 300},
+   Increment = 1,
+   CurrentValue = 16,
+   Flag = "WS",
+   Callback = function(Value)
+      _G.WalkSpeed = Value
+   end,
+})
+
+PlayerTab:CreateSlider({
+   Name = "Pulo",
+   Range = {50, 300},
+   Increment = 1,
+   CurrentValue = 50,
+   Flag = "JP",
+   Callback = function(Value)
+      _G.JumpPower = Value
+   end,
+})
+
+-- // ABA SETTINGS //
+SettingsTab:CreateSection("Configurações")
+
+SettingsTab:CreateButton({
+   Name = "Save Configs",
+   Callback = function()
+      Rayfield:Notify({Title = "Gremista Hub", Content = "Configurações Salvas!", Duration = 2})
+   end,
+})
+
+SettingsTab:CreateButton({
+   Name = "Load Configs",
+   Callback = function()
+      Rayfield:Notify({Title = "Gremista Hub", Content = "Configurações Carregadas!", Duration = 2})
+   end,
+})
+
+-- // ABA CREDITS //
+CreditsTab:CreateSection("Créditos")
+CreditsTab:CreateLabel("dg77l")
+CreditsTab:CreateLabel("erickluanaaa")
+CreditsTab:CreateLabel("Gemini")
+
+-- // LOOP DE ATUALIZAÇÃO //
+spawn(function()
+    while task.wait(0.1) do
+        pcall(function()
+            local char = game.Players.LocalPlayer.Character
+            if char then
+                -- Velocidade e Pulo
+                char.Humanoid.WalkSpeed = _G.WalkSpeed
+                char.Humanoid.JumpPower = _G.JumpPower
+                
+                -- Hitbox e Auto Tag
+                for _, v in pairs(game.Players:GetPlayers()) do
+                    if v ~= game.Players.LocalPlayer and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                        local hrp = v.Character.HumanoidRootPart
+                        
+                        -- Aplica tamanho da Hitbox
+                        hrp.Size = Vector3.new(_G.HitboxSize, _G.HitboxSize, _G.HitboxSize)
+                        hrp.Transparency = 0.8
+                        hrp.BrickColor = BrickColor.new("Bright blue")
+                        hrp.CanCollide = false
+                        
+                        -- Auto Tag (Se encostar na hitbox, ele bate)
+                        if _G.AutoTag then
+                            local myHrp = char:FindFirstChild("HumanoidRootPart")
+                            if myHrp then
+                                local dist = (myHrp.Position - hrp.Position).Magnitude
+                                if dist <= (_G.HitboxSize / 2 + 3) then
+                                    -- Comando para bater/taggear
+                                    local VirtualInputManager = game:GetService("VirtualInputManager")
+                                    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+                                    task.wait(0.01)
+                                    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+Rayfield:LoadConfiguration()
